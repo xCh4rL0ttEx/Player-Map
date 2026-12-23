@@ -8,6 +8,7 @@ import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -18,7 +19,7 @@ import java.util.function.Supplier
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Draws the map, the dots on it and the text under it. */
+/** Draws the map, the players and mobs on it and the text under it. */
 internal class MapRenderer {
 
     private companion object {
@@ -44,6 +45,7 @@ internal class MapRenderer {
         const val SIZE = MapTiles.SIZE
     }
 
+    private val faces = MobFaces()
     private var texture: DynamicTexture? = null
     private var uploaded: MapTiles? = null
     private var note = ""
@@ -54,6 +56,9 @@ internal class MapRenderer {
         note = text
         noteUntil = System.currentTimeMillis() + 2000
     }
+
+    /** Mobs in another world can have the same ids. */
+    fun clear() = faces.clear()
 
     private fun upload(mc: Minecraft, tiles: MapTiles) {
         val texture = texture ?: DynamicTexture(Supplier { "Player Map" }, NativeImage(SIZE, SIZE, true)).also {
@@ -131,8 +136,11 @@ internal class MapRenderer {
         val mobs = c.mobs && rules.mobs()
         if (!players && !mobs) return
         val level = mc.level ?: return
-        for (entity in level.entitiesForRendering()) {
-            if (entity === mc.player || entity !is LivingEntity || entity is ArmorStand) continue
+        faces.newFrame()
+        // players go on top of mobs
+        val shown = level.entitiesForRendering().filterIsInstance<LivingEntity>().sortedBy { it is Player }
+        for (entity in shown) {
+            if (entity === mc.player || entity is ArmorStand) continue
             // sneaking and invisible players stay hidden, like their name tags
             if (entity.isInvisible || entity.isSpectator) continue
             val person = entity is Player
@@ -144,18 +152,39 @@ internal class MapRenderer {
             val p = MapMath.turn((there.x - at.x).toFloat() * scale, (there.z - at.z).toFloat() * scale, turn)
             val px = (middleX + p[0]).roundToInt()
             val py = (middleY + p[1]).roundToInt()
-            // bosses are bigger so they stand out
-            val r = if (person || name in BOSSES) 2 else 1
+            // off the map, so don't make a face for it
+            if (abs(px - middleX) > c.size / 2f + 8 || abs(py - middleY) > c.size / 2f + 8) continue
+            val boss = name in BOSSES
             val colour = when {
                 person -> WHITE
-                name in BOSSES -> BOSS
+                boss -> BOSS
                 entity is Enemy -> HOSTILE
                 name == "turtle" || entity.type.category in WATER_MOBS -> WATER
                 else -> FRIENDLY
             }
-            g.fill(px - r - 1, py - r - 1, px + r + 1, py + r + 1, BLACK)
-            g.fill(px - r, py - r, px + r, py + r, colour)
+            val face = if (person) null else faces.get(mc, entity)
+            // bosses are bigger so they stand out
+            if (face != null) {
+                drawFace(g, face, px, py, if (boss) 0.75f else 0.5f, colour)
+            } else {
+                val r = if (person || boss) 2 else 1
+                g.fill(px - r - 1, py - r - 1, px + r + 1, py + r + 1, BLACK)
+                g.fill(px - r, py - r, px + r, py + r, colour)
+            }
         }
+    }
+
+    // the face with a coloured edge, so you can still tell what kind of mob it is
+    private fun drawFace(g: GuiGraphicsExtractor, face: Identifier, x: Int, y: Int, scale: Float, colour: Int) {
+        val size = FacePainter.SIZE
+        val half = size / 2
+        g.pose().pushMatrix()
+        g.pose().translate(x.toFloat(), y.toFloat())
+        g.pose().scale(scale, scale)
+        g.fill(-half - 2, -half - 2, half + 2, half + 2, colour)
+        g.fill(-half, -half, half, half, FRAME)
+        g.blit(RenderPipelines.GUI_TEXTURED, face, -half, -half, 0f, 0f, size, size, size, size)
+        g.pose().popMatrix()
     }
 
     private fun arrow(g: GuiGraphicsExtractor, x: Float, y: Float, angle: Float, colour: Int) {

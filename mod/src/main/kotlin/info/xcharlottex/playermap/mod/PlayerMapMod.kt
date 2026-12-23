@@ -72,6 +72,7 @@ class PlayerMapMod : ClientModInitializer {
         if (mc.level !== level) {
             level = mc.level
             scanner.clear()
+            renderer.clear()
         }
         val world = mc.level ?: return
         val player = mc.player ?: return
