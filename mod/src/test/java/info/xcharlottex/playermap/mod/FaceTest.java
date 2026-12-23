@@ -32,7 +32,7 @@ class FaceTest {
     @Test
     void paintsTheRightWayUp() {
         int[] texture = {0xFF000001, 0xFF000002, 0xFF000003, 0xFF000004};
-        int[] face = FacePainter.paint(new FacePainter.Shape(List.of(square(1, 0)), 0, 0, 1), texture, 2, 2);
+        int[] face = FacePainter.paint(new FacePainter.Shape(List.<FacePainter.Corner[]>of(square(1, 0)), 0, 0, 1), texture, 2, 2);
         assertEquals(0xFF000001, face[0]);
         assertEquals(0xFF000002, face[15]);
         assertEquals(0xFF000003, face[240]);
@@ -52,7 +52,7 @@ class FaceTest {
 
     @Test
     void emptyTexturesStayDots() {
-        assertNull(FacePainter.paint(new FacePainter.Shape(List.of(square(1, 0)), 0, 0, 1), new int[]{0}, 1, 1));
+        assertNull(FacePainter.paint(new FacePainter.Shape(List.<FacePainter.Corner[]>of(square(1, 0)), 0, 0, 1), new int[]{0}, 1, 1));
     }
 
     private static BufferedImage texture(String name) throws IOException {
