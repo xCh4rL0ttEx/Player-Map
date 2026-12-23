@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /** Makes a small face for each kind of mob, from its own model and texture in the game. */
@@ -46,6 +47,7 @@ final class MobFaces {
     private final Map<String, Face> faces = new HashMap<>();
     private final Map<Integer, Seen> seen = new HashMap<>();
     private boolean madeOne;
+    private int made;
 
     /** Making a face takes a moment, so only one is made each frame. */
     void newFrame() {
@@ -55,6 +57,14 @@ final class MobFaces {
 
     void clear() {
         seen.clear();
+    }
+
+    /** The resource pack changed, so start again. The old pictures go once nothing is using them. */
+    private void reset(Minecraft mc) {
+        List<Identifier> old = faces.values().stream().map(Face::id).filter(Objects::nonNull).toList();
+        faces.clear();
+        seen.clear();
+        mc.schedule(() -> old.forEach(mc.getTextureManager()::release));
     }
 
     private static Identifier name(LivingEntity mob) {
@@ -74,6 +84,7 @@ final class MobFaces {
             if (face == null || face.renderer != renderer) {
                 if (madeOne) return null;
                 madeOne = true;
+                if (face != null) reset(mc);
                 face = new Face(renderer, texture == null ? null : make(mc, renderer, mob, texture));
                 faces.put(key, face);
             }
@@ -113,10 +124,10 @@ final class MobFaces {
         if (face == null) return null;
         NativeImage image = new NativeImage(FacePainter.SIZE, FacePainter.SIZE, true);
         for (int i = 0; i < face.length; i++) image.setPixel(i % FacePainter.SIZE, i / FacePainter.SIZE, face[i]);
-        Identifier id = PlayerMapMod.id("face/" + faces.size());
-        DynamicTexture made = new DynamicTexture(() -> "Player Map face", image);
-        mc.getTextureManager().register(id, made);
-        made.upload();
+        Identifier id = PlayerMapMod.id("face/" + made++);
+        DynamicTexture picture = new DynamicTexture(() -> "Player Map face", image);
+        mc.getTextureManager().register(id, picture);
+        picture.upload();
         return id;
     }
 
