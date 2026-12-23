@@ -7,7 +7,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.entity.player.Player
@@ -27,11 +29,18 @@ internal class MapRenderer {
         const val BLACK = 0xFF000000.toInt()
         const val HOSTILE = 0xFFE04848.toInt()
         const val FRIENDLY = 0xFF5BD65B.toInt()
+        const val WATER = 0xFF008B88.toInt()
+        const val BOSS = 0xFF3300FF.toInt()
         const val NORTH = 0xFFFF5555.toInt()
         const val FRAME = 0xFF2B2B2B.toInt()
         const val EMPTY = 0xFF101010.toInt()
         // mobs far above or below you are left out
         const val MOB_HEIGHT = 16
+        // these fly, so they show at any height
+        val FLYING_BOSSES = setOf("ender_dragon", "wither")
+        val BOSSES = FLYING_BOSSES + setOf("elder_guardian", "warden")
+        val WATER_MOBS = setOf(MobCategory.WATER_CREATURE, MobCategory.UNDERGROUND_WATER_CREATURE,
+            MobCategory.WATER_AMBIENT, MobCategory.AXOLOTLS)
         const val SIZE = MapTiles.SIZE
     }
 
@@ -128,14 +137,22 @@ internal class MapRenderer {
             if (entity.isInvisible || entity.isSpectator) continue
             val person = entity is Player
             if (person && (!players || entity.isCrouching)) continue
-            if (!person && (!mobs || abs(entity.y - at.y) > MOB_HEIGHT)) continue
+            val name = if (person) "" else BuiltInRegistries.ENTITY_TYPE.getKey(entity.type).path
+            if (!person && (!mobs || (abs(entity.y - at.y) > MOB_HEIGHT && name !in FLYING_BOSSES))) continue
 
             val there = entity.getPosition(partial)
             val p = MapMath.turn((there.x - at.x).toFloat() * scale, (there.z - at.z).toFloat() * scale, turn)
             val px = (middleX + p[0]).roundToInt()
             val py = (middleY + p[1]).roundToInt()
-            val r = if (person) 2 else 1
-            val colour = if (person) WHITE else if (entity is Enemy) HOSTILE else FRIENDLY
+            // bosses are bigger, as their blue is close to the colour of water
+            val r = if (person || name in BOSSES) 2 else 1
+            val colour = when {
+                person -> WHITE
+                name in BOSSES -> BOSS
+                entity is Enemy -> HOSTILE
+                name == "turtle" || entity.type.category in WATER_MOBS -> WATER
+                else -> FRIENDLY
+            }
             g.fill(px - r - 1, py - r - 1, px + r + 1, py + r + 1, BLACK)
             g.fill(px - r, py - r, px + r, py + r, colour)
         }

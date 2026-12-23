@@ -22,7 +22,7 @@ This is a drawn preview, so it may look slightly different in the game.
 - Shows the ground around you, with hills shaded and deep water darker
 - Turns as you turn, or stays with north at the top
 - Switches to a cave map when you're underground or in the Nether
-- Dots for other players (white), hostile mobs (red) and other mobs (green)
+- Dots for other players (white), bosses (blue), hostile mobs (red), water animals (teal) and other animals (green)
 - Five zoom levels, from 32 to 128 blocks across
 - Your coordinates underneath
 
