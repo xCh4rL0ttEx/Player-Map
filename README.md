@@ -54,6 +54,8 @@ The Player Map plugin will let servers turn off players, mobs, caves or the whol
 
 ## Building it
 
+The mod is written in Kotlin and Java. Kotlin is packed inside the `.jar`, so players don't need to install it.
+
 You need Java 25.
 
 ```

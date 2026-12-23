@@ -1,4 +1,5 @@
 plugins {
+    kotlin("jvm")
     id("net.fabricmc.fabric-loom")
 }
 
@@ -12,6 +13,8 @@ dependencies {
     minecraft("com.mojang:minecraft:26.3")
     implementation("net.fabricmc:fabric-loader:0.19.5")
     implementation("net.fabricmc.fabric-api:fabric-api:0.161.0+26.3")
+    // packed inside the jar, so players don't need to install it
+    include("org.jetbrains.kotlin:kotlin-stdlib:${kotlin.coreLibrariesVersion}")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }

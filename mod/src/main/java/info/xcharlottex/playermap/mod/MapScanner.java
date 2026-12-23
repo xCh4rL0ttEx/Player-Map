@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 
 /** Reads the colours of the ground, a few chunks at a time so it doesn't slow the game down. */
-final class MapScanner {
+public final class MapScanner {
 
     private static final int CHUNKS_PER_TICK = 6;
     private static final int[][] ORDER = MapMath.spiral(8);

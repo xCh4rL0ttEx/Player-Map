@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Remembers the colours of chunks, and lays them out as one square picture around you. */
-final class MapTiles {
+public final class MapTiles {
 
     /** Picture size in blocks. */
     static final int SIZE = 256;

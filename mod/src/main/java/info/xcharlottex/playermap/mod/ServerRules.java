@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** What the server lets you see. Everything is allowed until it says otherwise. */
-record ServerRules(boolean map, boolean players, boolean mobs, boolean caves) implements CustomPacketPayload {
+public record ServerRules(boolean map, boolean players, boolean mobs, boolean caves) implements CustomPacketPayload {
 
     static final ServerRules ALL = new ServerRules(true, true, true, true);
 
