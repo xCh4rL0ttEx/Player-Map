@@ -186,8 +186,8 @@ final class MobFaces {
         // slightly tall heads and long necks have the face at the top, so the rest is cut off
         boolean cut = !sideways && !UNCUT.contains(mob) && height > width && (height < width * 1.55f || height > width * 2.1f);
         float size = cut ? width : Math.max(width, height);
-        // room for the nose and ears
-        if (sideways && !fish && !mob.startsWith("camel")) size *= 1.35f;
+        if (fish) return new FacePainter.Shape(sides, left, top - (size * 0.6f - height) / 2, size * 0.6f);
+        if (mob.startsWith("camel")) return new FacePainter.Shape(sides, left, top, size * 0.6f);
         return new FacePainter.Shape(sides, left - (size - width) / 2, cut ? top : top - (size - height) / 2, size);
     }
 

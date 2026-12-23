@@ -49,7 +49,7 @@ final class FacePainter {
                 depth[i] = z;
             }
         }
-        return painted < out.length / 5 ? null : out;
+        return painted < out.length / 10 ? null : out;
     }
 
     private static float mix(float a, float b, float c, float s, float t) {
