@@ -43,7 +43,7 @@ final class FacePainter {
                 int u = pixel(mix(a.u(), side[1].u(), side[3].u(), s, t), texWidth);
                 int v = pixel(mix(a.v(), side[1].v(), side[3].v(), s, t), texHeight);
                 int colour = texture[v * texWidth + u];
-                if (colour >>> 24 < 128) continue;
+                if (colour >>> 24 < 32) continue;
                 if (out[i] == 0) painted++;
                 out[i] = 0xFF000000 | colour;
                 depth[i] = z;

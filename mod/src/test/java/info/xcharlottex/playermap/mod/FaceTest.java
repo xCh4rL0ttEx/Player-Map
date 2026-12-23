@@ -61,7 +61,8 @@ class FaceTest {
 
     private static final Map<String, String> FILES = Map.of("ender_dragon", "dragon", "elder_guardian", "guardian_elder",
             "skeleton_horse", "horse_skeleton", "zombie_horse", "horse_zombie", "polar_bear", "polarbear",
-            "sulfur_cube", "sulfur_cube_inner");
+            "sulfur_cube", "sulfur_cube_outer", "magma_cube", "magmacube",
+            "tropical_fish_small", "tropical_a", "tropical_fish_large", "tropical_b", "pufferfish_big", "pufferfish");
 
     private static List<Path> textures() throws Exception {
         URI jar = FaceTest.class.getResource("/assets/minecraft/textures/entity/zombie/zombie.png").toURI();
@@ -92,7 +93,7 @@ class FaceTest {
             }
             int width = image.getWidth();
             int height = image.getHeight();
-            int[] face = FacePainter.paint(MobFaces.shape(entry.getValue().bakeRoot(), name), image.getRGB(0, 0, width, height, null, 0, width), width, height);
+            int[] face = FacePainter.paint(MobFaces.shape(entry.getValue().bakeRoot(), name.replaceAll("_(small|large|big)$", "")), image.getRGB(0, 0, width, height, null, 0, width), width, height);
             if (face == null) {
                 System.out.println("NOFACE " + entry.getKey());
                 continue;

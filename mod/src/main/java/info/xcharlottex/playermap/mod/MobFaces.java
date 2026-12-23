@@ -27,8 +27,11 @@ final class MobFaces {
 
     private static final Set<String> HEADS = Set.of("head", "center_head");
     /** Their eyes are on the sides, so they're shown from the side. */
-    private static final Set<String> SIDEWAYS = Set.of("cod", "salmon", "tropical_fish", "horse", "donkey", "mule",
+    private static final Set<String> SIDEWAYS = Set.of("horse", "donkey", "mule",
             "skeleton_horse", "zombie_horse", "camel", "camel_husk");
+    private static final Set<String> FISH = Set.of("cod", "salmon", "tropical_fish");
+    /** Tall heads that look better whole. */
+    private static final Set<String> UNCUT = Set.of("goat", "parrot");
     private static final Identifier DRAGON = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
     /** Wolves get angry and mobs get renamed, so look again now and then. */
     private static final long LOOK_AGAIN = 2000;
@@ -95,7 +98,7 @@ final class MobFaces {
     }
 
     private Identifier make(Minecraft mc, EntityRenderer<?, ?> renderer, LivingEntity mob, Identifier texture) {
-        ModelPart model = model(mc, renderer, mob);
+        ModelPart model = model(mc, renderer, mob, texture);
         if (model == null) return null;
         int[] face;
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(texture).open(); NativeImage image = NativeImage.read(in)) {
@@ -117,13 +120,19 @@ final class MobFaces {
         return id;
     }
 
-    private static ModelPart model(Minecraft mc, EntityRenderer<?, ?> renderer, LivingEntity mob) {
+    private static ModelPart model(Minecraft mc, EntityRenderer<?, ?> renderer, LivingEntity mob, Identifier texture) {
         try {
             // a fresh one, as the renderer's own is mid-animation and might be the baby's
-            return mc.getEntityModels().bakeLayer(new ModelLayerLocation(name(mob), "main"));
+            return mc.getEntityModels().bakeLayer(new ModelLayerLocation(name(mob).withPath(layer(name(mob).getPath(), texture)), "main"));
         } catch (RuntimeException e) {
             return renderer instanceof LivingEntityRenderer<?, ?, ?> living ? living.getModel().root() : null;
         }
+    }
+
+    // these two have a model for each size
+    private static String layer(String mob, Identifier texture) {
+        if (mob.equals("tropical_fish")) return texture.getPath().contains("tropical_b") ? "tropical_fish_large" : "tropical_fish_small";
+        return mob.equals("pufferfish") ? "pufferfish_big" : mob;
     }
 
     private record Box(ModelPart.Cube cube, List<FacePainter.Corner[]> sides, String path) {
@@ -131,7 +140,8 @@ final class MobFaces {
 
     /** The head, or the whole mob if it doesn't have one, like slimes and fish. */
     static FacePainter.Shape shape(ModelPart root, String mob) {
-        boolean sideways = SIDEWAYS.contains(mob);
+        boolean fish = FISH.contains(mob);
+        boolean sideways = fish || SIDEWAYS.contains(mob);
         List<Box> all = new ArrayList<>();
         root.visit(new PoseStack(), (pose, path, index, cube) -> {
             List<FacePainter.Corner[]> sides = new ArrayList<>();
@@ -150,14 +160,14 @@ final class MobFaces {
             for (String part : box.path.split("/")) if (HEADS.contains(part)) return true;
             return false;
         }).toList();
-        List<Box> used = head.isEmpty() ? all : head;
+        List<Box> used = fish || head.isEmpty() ? all : head;
 
         List<FacePainter.Corner[]> sides = new ArrayList<>();
         for (Box box : used) sides.addAll(box.sides);
 
         // the picture is centred on the biggest box, but these need all of them
         List<FacePainter.Corner[]> frame = sides;
-        if (!sideways && !mob.equals("magma_cube")) {
+        if (!fish && !mob.equals("magma_cube") && !mob.startsWith("camel")) {
             Box main = null;
             for (Box box : used) if (main == null || volume(box.cube) > volume(main.cube)) main = box;
             if (main != null) frame = main.sides;
@@ -174,8 +184,10 @@ final class MobFaces {
         float width = right - left;
         float height = bottom - top;
         // slightly tall heads and long necks have the face at the top, so the rest is cut off
-        boolean cut = !sideways && height > width && (height < width * 1.55f || height > width * 2.1f);
+        boolean cut = !sideways && !UNCUT.contains(mob) && height > width && (height < width * 1.55f || height > width * 2.1f);
         float size = cut ? width : Math.max(width, height);
+        // room for the nose and ears
+        if (sideways && !fish && !mob.startsWith("camel")) size *= 1.35f;
         return new FacePainter.Shape(sides, left - (size - width) / 2, cut ? top : top - (size - height) / 2, size);
     }
 
