@@ -26,6 +26,9 @@ import java.util.Set;
 final class MobFaces {
 
     private static final Set<String> HEADS = Set.of("head", "center_head");
+    /** Their eyes are on the sides, so they're shown from the side. */
+    private static final Set<String> SIDEWAYS = Set.of("cod", "salmon", "tropical_fish", "horse", "donkey", "mule",
+            "skeleton_horse", "zombie_horse", "camel", "camel_husk");
     private static final Identifier DRAGON = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
     /** Wolves get angry and mobs get renamed, so look again now and then. */
     private static final long LOOK_AGAIN = 2000;
@@ -51,6 +54,10 @@ final class MobFaces {
         seen.clear();
     }
 
+    private static Identifier name(LivingEntity mob) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+    }
+
     /** The texture to draw, or null to use a dot. */
     Identifier get(Minecraft mc, LivingEntity mob) {
         long now = System.currentTimeMillis();
@@ -59,7 +66,7 @@ final class MobFaces {
         try {
             EntityRenderer<?, ?> renderer = mc.getEntityRenderDispatcher().getRenderer(mob);
             Identifier texture = texture(renderer, mob);
-            String key = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()) + " " + texture;
+            String key = name(mob) + " " + texture;
             Face face = faces.get(key);
             if (face == null || face.renderer != renderer) {
                 if (madeOne) return null;
@@ -84,7 +91,7 @@ final class MobFaces {
             state.isBaby = false;
             return living.getTextureLocation(state);
         }
-        return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath().equals("ender_dragon") ? DRAGON : null;
+        return name(mob).getPath().equals("ender_dragon") ? DRAGON : null;
     }
 
     private Identifier make(Minecraft mc, EntityRenderer<?, ?> renderer, LivingEntity mob, Identifier texture) {
@@ -96,7 +103,7 @@ final class MobFaces {
             int height = image.getHeight();
             int[] pixels = new int[width * height];
             for (int i = 0; i < pixels.length; i++) pixels[i] = image.getPixel(i % width, i / width);
-            face = FacePainter.paint(shape(model), pixels, width, height);
+            face = FacePainter.paint(shape(model, name(mob).getPath()), pixels, width, height);
         } catch (IOException e) {
             return null;
         }
@@ -113,7 +120,7 @@ final class MobFaces {
     private static ModelPart model(Minecraft mc, EntityRenderer<?, ?> renderer, LivingEntity mob) {
         try {
             // a fresh one, as the renderer's own is mid-animation and might be the baby's
-            return mc.getEntityModels().bakeLayer(new ModelLayerLocation(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()), "main"));
+            return mc.getEntityModels().bakeLayer(new ModelLayerLocation(name(mob), "main"));
         } catch (RuntimeException e) {
             return renderer instanceof LivingEntityRenderer<?, ?, ?> living ? living.getModel().root() : null;
         }
@@ -123,7 +130,8 @@ final class MobFaces {
     }
 
     /** The head, or the whole mob if it doesn't have one, like slimes and fish. */
-    static FacePainter.Shape shape(ModelPart root) {
+    static FacePainter.Shape shape(ModelPart root, String mob) {
+        boolean sideways = SIDEWAYS.contains(mob);
         List<Box> all = new ArrayList<>();
         root.visit(new PoseStack(), (pose, path, index, cube) -> {
             List<FacePainter.Corner[]> sides = new ArrayList<>();
@@ -132,7 +140,7 @@ final class MobFaces {
                 for (int i = 0; i < corners.length; i++) {
                     ModelPart.Vertex at = polygon.vertices()[i];
                     Vector3f p = pose.pose().transformPosition(at.worldX(), at.worldY(), at.worldZ(), new Vector3f());
-                    corners[i] = new FacePainter.Corner(p.x, p.y, p.z, at.u(), at.v());
+                    corners[i] = new FacePainter.Corner(sideways ? p.z : p.x, p.y, sideways ? p.x : p.z, at.u(), at.v());
                 }
                 sides.add(corners);
             }
@@ -144,15 +152,18 @@ final class MobFaces {
         }).toList();
         List<Box> used = head.isEmpty() ? all : head;
 
-        // the biggest box is the middle of the picture
-        Box main = null;
-        for (Box box : used) if (main == null || volume(box.cube) > volume(main.cube)) main = box;
         List<FacePainter.Corner[]> sides = new ArrayList<>();
         for (Box box : used) sides.addAll(box.sides);
-        if (main == null) return new FacePainter.Shape(sides, 0, 0, 1);
 
+        // the picture is centred on the biggest box, but these need all of them
+        List<FacePainter.Corner[]> frame = sides;
+        if (!sideways && !mob.equals("magma_cube")) {
+            Box main = null;
+            for (Box box : used) if (main == null || volume(box.cube) > volume(main.cube)) main = box;
+            if (main != null) frame = main.sides;
+        }
         float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
-        for (FacePainter.Corner[] side : main.sides) {
+        for (FacePainter.Corner[] side : frame) {
             for (FacePainter.Corner corner : side) {
                 left = Math.min(left, corner.x());
                 right = Math.max(right, corner.x());
@@ -161,9 +172,11 @@ final class MobFaces {
             }
         }
         float width = right - left;
-        // on a tall head or a long neck, the face is at the top
-        float space = Math.max(0, width - (bottom - top));
-        return new FacePainter.Shape(sides, left, top - space / 2, width);
+        float height = bottom - top;
+        // slightly tall heads and long necks have the face at the top, so the rest is cut off
+        boolean cut = !sideways && height > width && (height < width * 1.55f || height > width * 2.1f);
+        float size = cut ? width : Math.max(width, height);
+        return new FacePainter.Shape(sides, left - (size - width) / 2, cut ? top : top - (size - height) / 2, size);
     }
 
     private static float volume(ModelPart.Cube cube) {

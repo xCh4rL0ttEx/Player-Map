@@ -59,6 +59,9 @@ class FaceTest {
         assertNull(FacePainter.paint(new FacePainter.Shape(List.<FacePainter.Corner[]>of(square(1, 0)), 0, 0, 1), new int[]{0}, 1, 1));
     }
 
+    private static final Map<String, String> FILES = Map.of("ender_dragon", "dragon", "elder_guardian", "guardian_elder",
+            "skeleton_horse", "horse_skeleton", "zombie_horse", "horse_zombie", "polar_bear", "polarbear");
+
     private static List<Path> textures() throws Exception {
         URI jar = FaceTest.class.getResource("/assets/minecraft/textures/entity/zombie/zombie.png").toURI();
         try (FileSystem files = FileSystems.newFileSystem(jar, Map.of()); Stream<Path> all = Files.walk(files.getPath("/assets/minecraft/textures/entity"))) {
@@ -77,11 +80,11 @@ class FaceTest {
         }
         Map<String, int[]> faces = new TreeMap<>();
         List<String> paths = textures().stream().map(Path::toString).toList();
-        paths.stream().filter(path -> path.contains("dragon") || path.contains("fish") || path.contains("salmon")).forEach(path -> System.out.println("PATH " + path));
+        paths.stream().filter(path -> path.contains("sulfur") || path.contains("horse") || path.contains("guardian")).forEach(path -> System.out.println("PATH " + path));
         for (Map.Entry<String, LayerDefinition> entry : models.entrySet()) {
             String name = entry.getKey();
-            String found = paths.stream().filter(path -> path.endsWith("/" + name + ".png") || path.endsWith("/" + name.replace("_", "") + ".png")
-                    || path.matches(".*/" + name + "_(temperate|brown|red|blue|tabby|creamy|small)\\.png")).findFirst().orElse(null);
+            String file = FILES.getOrDefault(name, name);
+            String found = paths.stream().filter(path -> !path.contains("/shield/") && !path.contains("/banner/") && path.matches(".*/" + file + "(|_(temperate|brown|red|blue|tabby|creamy|small)\\.png")).findFirst().orElse(null);
             BufferedImage image = found == null ? null : ImageIO.read(FaceTest.class.getResource(found));
             if (image == null) {
                 System.out.println("NOTEX " + entry.getKey());
@@ -89,7 +92,7 @@ class FaceTest {
             }
             int width = image.getWidth();
             int height = image.getHeight();
-            int[] face = FacePainter.paint(MobFaces.shape(entry.getValue().bakeRoot()), image.getRGB(0, 0, width, height, null, 0, width), width, height);
+            int[] face = FacePainter.paint(MobFaces.shape(entry.getValue().bakeRoot(), name), image.getRGB(0, 0, width, height, null, 0, width), width, height);
             if (face == null) {
                 System.out.println("NOFACE " + entry.getKey());
                 continue;
@@ -101,7 +104,8 @@ class FaceTest {
             ImageIO.write(out, "png", bytes);
             System.out.println("FACE " + entry.getKey() + " " + Base64.getEncoder().encodeToString(bytes.toByteArray()));
         }
-        for (String mob : List.of("zombie", "creeper", "skeleton", "spider", "enderman", "cow", "pig", "sheep", "slime")) {
+        for (String mob : List.of("zombie", "creeper", "skeleton", "spider", "enderman", "cow", "pig", "sheep", "slime", "horse", "cod",
+                "ender_dragon", "elder_guardian", "wither", "warden", "villager")) {
             assertTrue(faces.containsKey(mob), mob);
         }
     }
