@@ -60,7 +60,8 @@ class FaceTest {
     }
 
     private static final Map<String, String> FILES = Map.of("ender_dragon", "dragon", "elder_guardian", "guardian_elder",
-            "skeleton_horse", "horse_skeleton", "zombie_horse", "horse_zombie", "polar_bear", "polarbear");
+            "skeleton_horse", "horse_skeleton", "zombie_horse", "horse_zombie", "polar_bear", "polarbear",
+            "sulfur_cube", "sulfur_cube_inner");
 
     private static List<Path> textures() throws Exception {
         URI jar = FaceTest.class.getResource("/assets/minecraft/textures/entity/zombie/zombie.png").toURI();
@@ -80,11 +81,10 @@ class FaceTest {
         }
         Map<String, int[]> faces = new TreeMap<>();
         List<String> paths = textures().stream().map(Path::toString).toList();
-        paths.stream().filter(path -> path.contains("sulfur") || path.contains("horse") || path.contains("guardian")).forEach(path -> System.out.println("PATH " + path));
         for (Map.Entry<String, LayerDefinition> entry : models.entrySet()) {
             String name = entry.getKey();
             String file = FILES.getOrDefault(name, name);
-            String found = paths.stream().filter(path -> !path.contains("/shield/") && !path.contains("/banner/") && path.matches(".*/" + file + "(|_(temperate|brown|red|blue|tabby|creamy|small)\\.png")).findFirst().orElse(null);
+            String found = paths.stream().filter(path -> !path.contains("/shield/") && !path.contains("/banner/") && path.matches(".*/" + file + "(|_(temperate|brown|red|blue|tabby|creamy|small))\\.png")).findFirst().orElse(null);
             BufferedImage image = found == null ? null : ImageIO.read(FaceTest.class.getResource(found));
             if (image == null) {
                 System.out.println("NOTEX " + entry.getKey());
