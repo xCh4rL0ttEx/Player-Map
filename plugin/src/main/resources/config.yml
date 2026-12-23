@@ -13,6 +13,12 @@ mobs: true
 # The cave map, underground and in the Nether
 caves: true
 
+# The compass under the map. It points to world spawn or the player's own bed
+compass: true
+
+# The clock under the map
+clock: true
+
 # Different rules for some worlds. Anything you leave out uses the setting above, for example:
 # worlds:
 #   pvp:

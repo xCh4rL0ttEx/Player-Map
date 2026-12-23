@@ -9,11 +9,11 @@ There are two parts, and each works without the other:
 | | Who it's for | What it does |
 |---|---|---|
 | **Mod** | Players using Fabric | Shows the map |
-| **Plugin** | Servers running Paper | Chooses what the map can show there |
+| **Plugin** | Servers running Paper | Chooses what the map can show there, and tells it where your bed is |
 
 The plugin doesn't show a map by itself. Players need the mod for that.
 
-<img src="images/minimap.png" alt="The minimap in the top left corner, with coordinates under it">
+<img src="images/minimap.png" alt="The minimap in the top left corner, with coordinates, a compass and a clock under it">
 
 This is a drawn preview, so it may look slightly different in the game.
 
@@ -27,11 +27,23 @@ This is a drawn preview, so it may look slightly different in the game.
 - White dots for other players
 - Pick the colour of your own arrow
 - Five zoom levels, from 32 to 128 blocks across
-- Your coordinates underneath
+- Your coordinates underneath, with a compass and a clock beside them
+- The compass can point to world spawn or to your bed
 
 Fish, horses and camels are shown from the side, because that's where their eyes are. A mob from another mod shows as a coloured dot if its face can't be made.
 
 Players who are sneaking or invisible don't show on the map.
+
+## The compass and clock
+
+They're the game's own compass and clock, so resource packs change them too. You don't need to carry either item. Press `U` to choose where the compass points, and `I` to turn the clock on or off.
+
+- **World spawn** works everywhere.
+- **Your bed** (or respawn anchor) works in single player, and on servers with the Player Map plugin. On other servers, the map remembers your bed the next time you set your spawn there with the mod on.
+
+The compass spins when it has nowhere to point, like when you don't have a bed or it's in another dimension. The clock spins in the Nether and the End, like the normal one.
+
+Long coordinates go on two lines to leave room for the icons.
 
 ## Installing the mod
 
@@ -54,10 +66,12 @@ You can change these in Options, Controls, Key Binds, under Player Map.
 | `H` | Players and mobs, players only, or neither |
 | `V` | Cave map on or off |
 | `J` | Change the colour of your arrow |
+| `U` | Compass to world spawn, to your bed, or off |
+| `I` | Clock on or off |
 
 ## Settings
 
-Your choices are saved in `config/player-map.json`. Two things can only be changed in there: `size` (60 to 160) and `showCoords`. `J` goes through nine arrow colours, but `arrowColour` in there takes any hex colour, like `"#8a5bc0"`. Restart the game after editing it.
+Your choices are saved in `config/player-map.json`. Two things can only be changed in there: `size` (60 to 160) and `showCoords`. `J` goes through nine arrow colours, but `arrowColour` in there takes any hex colour, like `"#8a5bc0"`. `compass` can be `spawn`, `bed` or `off`, and `clock` can be `true` or `false`. If you've set your spawn on a server without the plugin, `beds` keeps where it was. Restart the game after editing it.
 
 ## Playing on servers
 
@@ -71,9 +85,11 @@ Everything is allowed until you block it. Changes reach players' maps straight a
 
 | Command | What it does |
 |---|---|
-| `/playermap` | Opens a menu to allow or block the map, players, mobs and caves |
+| `/playermap` | Opens a menu to allow or block the map, players, mobs, caves, compass and clock |
 | `/playermap who` | Lists players online with the mod |
 | `/playermap reload` | Reloads the config |
+
+It also tells each player's map where their own bed is, so the compass can point to it. Nobody else's map gets it.
 
 You can give a world its own rules in `config.yml`:
 

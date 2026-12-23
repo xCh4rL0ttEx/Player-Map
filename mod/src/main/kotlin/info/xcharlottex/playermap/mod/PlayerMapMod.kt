@@ -4,20 +4,24 @@ import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.resources.Identifier
+import net.minecraft.world.InteractionResult
 
 class PlayerMapMod : ClientModInitializer {
 
     private val config = MapConfig.load()
     private val scanner = MapScanner()
     private val renderer = MapRenderer()
+    private val beds = Beds(config)
     private var rules = ServerRules.ALL
     private var level: ClientLevel? = null
     private val keys = mutableListOf<Pair<KeyMapping, () -> Unit>>()
@@ -52,16 +56,34 @@ class PlayerMapMod : ClientModInitializer {
             config.arrowColour = next.hex
             done("${next.label} arrow")
         }
+        key("compass", InputConstants.KEY_U) { compass() }
+        key("clock", InputConstants.KEY_I) {
+            config.clock = !config.clock
+            done(if (!rules.clock()) "The clock is off here" else if (config.clock) "Clock on" else "Clock off")
+        }
 
         PayloadTypeRegistry.clientboundPlay().register(ServerRules.TYPE, ServerRules.CODEC)
         ClientPlayNetworking.registerGlobalReceiver(ServerRules.TYPE) { sent, _ -> rules = sent }
-        ClientPlayConnectionEvents.DISCONNECT.register { _, client -> client.execute { rules = ServerRules.ALL } }
+        PayloadTypeRegistry.clientboundPlay().register(BedMessage.TYPE, BedMessage.CODEC)
+        ClientPlayNetworking.registerGlobalReceiver(BedMessage.TYPE) { sent, _ -> beds.sent(BedSpot.read(sent.data())) }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, client ->
+            client.execute {
+                rules = ServerRules.ALL
+                beds.left()
+            }
+        }
+        UseBlockCallback.EVENT.register { _, world, _, hit ->
+            if (world.isClientSide()) beds.clicked(world, hit.blockPos)
+            InteractionResult.PASS
+        }
+        ClientReceiveMessageEvents.GAME.register { message, _ -> beds.heard(Minecraft.getInstance(), message) }
 
         ClientTickEvents.END_CLIENT_TICK.register { mc -> tick(mc) }
         HudElementRegistry.addLast(id("minimap")) { graphics, delta ->
             val mc = Minecraft.getInstance()
             if (config.enabled && rules.map() && mc.player != null && mc.level != null) {
-                renderer.draw(graphics, mc, config, rules, scanner, delta.getGameTimeDeltaPartialTick(false))
+                val home = if (config.compass == MapConfig.BED && rules.compass()) beds.find(mc) else null
+                renderer.draw(graphics, mc, config, rules, scanner, home, delta.getGameTimeDeltaPartialTick(false))
             }
         }
     }
@@ -82,6 +104,19 @@ class PlayerMapMod : ClientModInitializer {
     private fun zoom(by: Int) {
         config.zoom = (config.zoom + by).coerceIn(MapConfig.ZOOMS.indices)
         done("${config.blocks()} blocks")
+    }
+
+    // world spawn, then your bed, then off
+    private fun compass() {
+        val next = MapConfig.COMPASS.indexOf(config.compass) + 1
+        config.compass = MapConfig.COMPASS[next % MapConfig.COMPASS.size]
+        done(when {
+            !rules.compass() -> "The compass is off here"
+            config.compass == MapConfig.SPAWN -> "To world spawn"
+            config.compass == MapConfig.OFF -> "Compass off"
+            beds.find(Minecraft.getInstance()) == null -> "No bed yet"
+            else -> "To your bed"
+        })
     }
 
     // both, then only players, then nothing

@@ -16,11 +16,16 @@ internal class MapConfig {
     var zoom = 2
     var rotate = true
     var showCoords = true
+    /** What the compass points to: spawn, bed or off. */
+    var compass = SPAWN
+    var clock = true
     var players = true
     var mobs = true
     var caves = true
     /** Your own arrow, any hex colour. */
     var arrowColour = ArrowColour.WHITE.hex
+    /** Your bed on each server, so the compass can find it. */
+    var beds = mutableMapOf<String, String>()
 
     /** Blocks across the map right now. */
     fun blocks() = ZOOMS[zoom]
@@ -37,12 +42,18 @@ internal class MapConfig {
         corner = corner.coerceIn(0, 3)
         size = size.coerceIn(60, 160)
         zoom = zoom.coerceIn(ZOOMS.indices)
+        if (compass !in COMPASS) compass = SPAWN
         return this
     }
 
     companion object {
         /** Blocks across the map at each zoom level. */
         val ZOOMS = intArrayOf(32, 48, 64, 96, 128)
+
+        const val SPAWN = "spawn"
+        const val BED = "bed"
+        const val OFF = "off"
+        val COMPASS = listOf(SPAWN, BED, OFF)
 
         private val GSON = GsonBuilder().setPrettyPrinting().create()
 

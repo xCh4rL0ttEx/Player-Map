@@ -3,7 +3,7 @@
   "id": "playermap",
   "version": "${version}",
   "name": "Player Map",
-  "description": "A minimap in the corner of your screen, with caves, players and mobs. Servers can turn those off.",
+  "description": "A minimap in the corner of your screen, with caves, players, mobs, a compass and a clock. Servers can turn those off.",
   "authors": [
     "xCh4rL0ttEx"
   ],

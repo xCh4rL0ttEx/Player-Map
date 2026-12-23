@@ -11,24 +11,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RulesTest {
 
-    // the mod reads 1 map, 2 players, 4 mobs, 8 caves
+    // the mod reads 1 map, 2 players, 4 mobs, 8 caves, then 1 compass, 2 clock
     @Test
     void messageMatchesTheMod() {
-        assertArrayEquals(new byte[]{15}, Rules.ALL.message());
-        assertArrayEquals(new byte[]{1}, new Rules(true, false, false, false).message());
-        assertArrayEquals(new byte[]{2}, new Rules(false, true, false, false).message());
-        assertArrayEquals(new byte[]{4}, new Rules(false, false, true, false).message());
-        assertArrayEquals(new byte[]{8}, new Rules(false, false, false, true).message());
+        assertArrayEquals(new byte[]{15, 3}, Rules.ALL.message());
+        assertArrayEquals(new byte[]{1, 0}, new Rules(true, false, false, false, false, false).message());
+        assertArrayEquals(new byte[]{2, 0}, new Rules(false, true, false, false, false, false).message());
+        assertArrayEquals(new byte[]{4, 0}, new Rules(false, false, true, false, false, false).message());
+        assertArrayEquals(new byte[]{8, 0}, new Rules(false, false, false, true, false, false).message());
+        assertArrayEquals(new byte[]{0, 1}, new Rules(false, false, false, false, true, false).message());
+        assertArrayEquals(new byte[]{0, 2}, new Rules(false, false, false, false, false, true).message());
     }
 
     @Test
     void worldsFillInFromTheMainRules() throws Exception {
         YamlConfiguration config = new YamlConfiguration();
-        config.loadFromString("mobs: false\nworlds:\n  pvp:\n    players: false\n");
+        config.loadFromString("mobs: false\nworlds:\n  pvp:\n    players: false\n    clock: false\n");
         Rules main = Rules.from(config, Rules.ALL);
-        assertEquals(new Rules(true, true, false, true), main);
-        assertEquals(new Rules(true, false, false, true), Rules.from(config.getConfigurationSection("worlds.pvp"), main));
+        assertEquals(new Rules(true, true, false, true, true, true), main);
+        assertEquals(new Rules(true, false, false, true, true, false), Rules.from(config.getConfigurationSection("worlds.pvp"), main));
         assertEquals(main, Rules.from(config.getConfigurationSection("worlds.other"), main));
+    }
+
+    @Test
+    void bedIsThreeNumbersThenTheDimension() {
+        assertArrayEquals(new byte[]{0, 0, 0, 10, 0, 0, 0, 64, -1, -1, -1, -20, 'a', ':', 'b'}, BedSpot.message("a:b", 10, 64, -20));
     }
 
     @Test

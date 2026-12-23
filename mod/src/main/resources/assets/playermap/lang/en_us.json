@@ -7,5 +7,7 @@
   "key.playermap.rotate": "Turn with me or keep north up",
   "key.playermap.radar": "Players and mobs",
   "key.playermap.caves": "Cave map on or off",
-  "key.playermap.colour": "Change your arrow's colour"
+  "key.playermap.colour": "Change your arrow's colour",
+  "key.playermap.compass": "Compass: world spawn, your bed or off",
+  "key.playermap.clock": "Clock on or off"
 }

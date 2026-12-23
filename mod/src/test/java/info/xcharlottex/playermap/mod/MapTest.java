@@ -7,6 +7,7 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MapTest {
@@ -80,6 +81,28 @@ class MapTest {
     @Test
     void lettersSitOnTheEdge() {
         assertArrayEquals(new float[]{40, -20}, MapMath.edge(2, -1, 40), 0.001f);
+    }
+
+    @Test
+    void coordinatesFitBesideTheIcons() {
+        assertEquals(1, MapMath.coordRows(55, 40, 57));
+        assertEquals(2, MapMath.coordRows(70, 45, 57));
+        assertEquals(0, MapMath.coordRows(90, 60, 57));
+    }
+
+    @Test
+    void readsTheBedFromThePlugin() {
+        byte[] message = {0, 0, 0, 10, 0, 0, 0, 64, -1, -1, -1, -20, 'a', ':', 'b'};
+        assertEquals(new BedSpot("a:b", 10, 64, -20), BedSpot.read(message));
+        assertNull(BedSpot.read(new byte[0]));
+    }
+
+    @Test
+    void remembersTheBed() {
+        BedSpot bed = new BedSpot("minecraft:overworld", 10, 64, -20);
+        assertEquals(bed, BedSpot.parse(bed.text()));
+        assertNull(BedSpot.parse("minecraft:overworld 10 x 5"));
+        assertNull(BedSpot.parse(null));
     }
 
     @Test

@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.core.GlobalPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.LivingEntity
@@ -46,6 +47,7 @@ internal class MapRenderer {
     }
 
     private val faces = MobFaces()
+    private val under = UnderMap()
     private var texture: DynamicTexture? = null
     private var uploaded: MapTiles? = null
     private var note = ""
@@ -74,17 +76,19 @@ internal class MapRenderer {
         texture.upload()
     }
 
-    fun draw(g: GuiGraphicsExtractor, mc: Minecraft, c: MapConfig, rules: ServerRules, scanner: MapScanner, partial: Float) {
+    fun draw(g: GuiGraphicsExtractor, mc: Minecraft, c: MapConfig, rules: ServerRules, scanner: MapScanner,
+             home: GlobalPos?, partial: Float) {
         val player: LocalPlayer = mc.player ?: return
         val tiles = scanner.shown()
         upload(mc, tiles)
 
         val noteShown = System.currentTimeMillis() < noteUntil
-        val lines = (if (c.showCoords) 1 else 0) + (if (noteShown) 1 else 0)
         val full = c.size + BORDER * 2
+        val underTall = under.plan(mc.font, full, player.blockX, player.blockY, player.blockZ, c, rules, home)
+        val tall = underTall + if (noteShown) 10 else 0
         val right = c.corner == 1 || c.corner == 2
         val left = if (right) g.guiWidth() - MARGIN - full else MARGIN
-        val top = if (c.corner >= 2) g.guiHeight() - MARGIN - full - lines * 10 else MARGIN
+        val top = if (c.corner >= 2) g.guiHeight() - MARGIN - full - tall else MARGIN
 
         g.fill(left, top, left + full, top + full, FRAME)
         val x = left + BORDER
@@ -111,12 +115,9 @@ internal class MapRenderer {
         arrow(g, x + half, y + half, if (c.rotate) 0f else facing, ArrowColour.read(c.arrowColour))
         compass(g, mc.font, x + half, y + half, half, turn)
 
-        var textY = top + full + 2
-        if (c.showCoords) {
-            text(g, mc.font, "${player.blockX}, ${player.blockY}, ${player.blockZ}", textY, left, full, right)
-            textY += 10
-        }
-        if (noteShown) text(g, mc.font, note, textY, left, full, right)
+        val underY = top + full + 2
+        under.draw(g, mc.font, left, underY, full) { line, lineY -> text(g, mc.font, line, lineY, left, full, right) }
+        if (noteShown) text(g, mc.font, note, underY + underTall, left, full, right)
     }
 
     // centred under the map, but never off the side of the screen

@@ -21,9 +21,11 @@ internal class MapMenu(private val plugin: PlayerMap, private val viewer: Player
 
     private val choices = listOf(
         Choice(10, "map", Material.FILLED_MAP, "Map", "The whole map"),
-        Choice(12, "players", Material.PLAYER_HEAD, "Players", "Dots for other players"),
-        Choice(14, "mobs", Material.ZOMBIE_HEAD, "Mobs", "Dots for mobs"),
-        Choice(16, "caves", Material.POINTED_DRIPSTONE, "Caves", "The map underground and in the Nether"),
+        Choice(11, "players", Material.PLAYER_HEAD, "Players", "Dots for other players"),
+        Choice(12, "mobs", Material.ZOMBIE_HEAD, "Mobs", "Dots for mobs"),
+        Choice(14, "caves", Material.POINTED_DRIPSTONE, "Caves", "The map underground and in the Nether"),
+        Choice(15, "compass", Material.COMPASS, "Compass", "Points to world spawn or their bed"),
+        Choice(16, "clock", Material.CLOCK, "Clock", "The time of day"),
     )
 
     private val menu: Inventory = Bukkit.createInventory(this, 27, Component.text("Player Map"))
