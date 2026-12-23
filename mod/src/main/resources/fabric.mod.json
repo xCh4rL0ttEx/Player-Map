@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "playermap",
+  "version": "${version}",
+  "name": "Player Map",
+  "description": "A minimap in the corner of your screen, with caves, players and mobs. Servers can turn those off.",
+  "authors": [
+    "xCh4rL0ttEx"
+  ],
+  "contact": {
+    "homepage": "https://xcharlottex.info",
+    "sources": "https://github.com/xCh4rL0ttEx/Player-Map"
+  },
+  "license": "All rights reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "info.xcharlottex.playermap.mod.PlayerMapMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

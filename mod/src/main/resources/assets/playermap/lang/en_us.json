@@ -1,0 +1,10 @@
+{
+  "key.category.playermap.main": "Player Map",
+  "key.playermap.toggle": "Show or hide the map",
+  "key.playermap.zoom_in": "Zoom in",
+  "key.playermap.zoom_out": "Zoom out",
+  "key.playermap.move": "Move to the next corner",
+  "key.playermap.rotate": "Turn with me or keep north up",
+  "key.playermap.radar": "Players and mobs",
+  "key.playermap.caves": "Cave map on or off"
+}
