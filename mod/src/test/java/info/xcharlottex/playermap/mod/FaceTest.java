@@ -10,12 +10,16 @@ import org.junit.jupiter.api.Test;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.net.URL;
+import java.net.URI;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -55,19 +59,16 @@ class FaceTest {
         assertNull(FacePainter.paint(new FacePainter.Shape(List.<FacePainter.Corner[]>of(square(1, 0)), 0, 0, 1), new int[]{0}, 1, 1));
     }
 
-    private static BufferedImage texture(String name) throws IOException {
-        for (String folder : List.of(name, name.replaceAll("^.*_", ""), name.replaceAll("_.*$", ""))) {
-            for (String end : List.of("", "_temperate", "_brown", "_red", "_blue", "_leucistic", "_healthy", "_normal", "_tabby", "_creamy")) {
-                URL url = FaceTest.class.getResource("/assets/minecraft/textures/entity/" + folder + "/" + name + end + ".png");
-                if (url != null) return ImageIO.read(url);
-            }
+    private static List<Path> textures() throws Exception {
+        URI jar = FaceTest.class.getResource("/assets/minecraft/textures/entity/zombie/zombie.png").toURI();
+        try (FileSystem files = FileSystems.newFileSystem(jar, Map.of()); Stream<Path> all = Files.walk(files.getPath("/assets/minecraft/textures/entity"))) {
+            return all.filter(path -> path.toString().endsWith(".png")).toList();
         }
-        return null;
     }
 
     // uses the game's own models and textures
     @Test
-    void realMobsHaveFaces() throws IOException {
+    void realMobsHaveFaces() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         Map<String, LayerDefinition> models = new TreeMap<>();
@@ -75,8 +76,13 @@ class FaceTest {
             if (entry.getKey().layer().equals("main")) models.put(entry.getKey().model().getPath(), entry.getValue());
         }
         Map<String, int[]> faces = new TreeMap<>();
+        List<String> paths = textures().stream().map(Path::toString).toList();
+        paths.stream().filter(path -> path.contains("dragon") || path.contains("fish") || path.contains("salmon")).forEach(path -> System.out.println("PATH " + path));
         for (Map.Entry<String, LayerDefinition> entry : models.entrySet()) {
-            BufferedImage image = texture(entry.getKey());
+            String name = entry.getKey();
+            String found = paths.stream().filter(path -> path.endsWith("/" + name + ".png") || path.endsWith("/" + name.replace("_", "") + ".png")
+                    || path.matches(".*/" + name + "_(temperate|brown|red|blue|tabby|creamy|small)\\.png")).findFirst().orElse(null);
+            BufferedImage image = found == null ? null : ImageIO.read(FaceTest.class.getResource(found));
             if (image == null) {
                 System.out.println("NOTEX " + entry.getKey());
                 continue;

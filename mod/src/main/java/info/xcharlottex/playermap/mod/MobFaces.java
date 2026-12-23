@@ -160,8 +160,10 @@ final class MobFaces {
                 bottom = Math.max(bottom, corner.y());
             }
         }
-        float width = Math.max(right - left, bottom - top);
-        return new FacePainter.Shape(sides, (left + right - width) / 2, (top + bottom - width) / 2, width);
+        float width = right - left;
+        // on a tall head or a long neck, the face is at the top
+        float space = Math.max(0, width - (bottom - top));
+        return new FacePainter.Shape(sides, left, top - space / 2, width);
     }
 
     private static float volume(ModelPart.Cube cube) {
