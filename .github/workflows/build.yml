@@ -26,4 +26,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: Player-Map
-          path: mod/build/libs/Player-Map-Mod-*.jar
+          path: |
+            plugin/build/libs/Player-Map-Plugin-*.jar
+            mod/build/libs/Player-Map-Mod-*.jar

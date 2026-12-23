@@ -23,7 +23,7 @@ jobs:
           done
           exit 1
       - run: |
-          files=$(ls mod/build/libs/Player-Map-Mod-*.jar | grep -v sources)
+          files=$(ls plugin/build/libs/Player-Map-Plugin-*.jar mod/build/libs/Player-Map-Mod-*.jar | grep -v sources)
           gh release upload "$TAG" $files --clobber
         env:
           GH_TOKEN: ${{ github.token }}

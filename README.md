@@ -4,7 +4,14 @@
 
 A minimap for Minecraft Java 26.3. It sits in the corner of your screen and shows the land around you, other players, mobs and caves.
 
-This is the mod, for players using Fabric. A plugin for servers is coming next.
+There are two parts, and each works without the other:
+
+| | Who it's for | What it does |
+|---|---|---|
+| **Mod** | Players using Fabric | Shows the map |
+| **Plugin** | Servers running Paper | Chooses what the map can show there |
+
+The plugin doesn't show a map by itself. Players need the mod for that.
 
 <img src="images/minimap.png" alt="The minimap in the top left corner, with coordinates under it">
 
@@ -21,12 +28,12 @@ This is a drawn preview, so it may look slightly different in the game.
 
 Players who are sneaking or invisible don't show on the map.
 
-## Installing
+## Installing the mod
 
 You need Minecraft Java 26.3 and Java 25.
 
 1. Install [Fabric](https://fabricmc.net/use/installer/) and put [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder
-2. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/Player-Map/releases)
+2. Download `Player-Map-Mod` from [Releases](https://github.com/xCh4rL0ttEx/Player-Map/releases)
 3. Put it in your `mods` folder and start the game
 
 ## Keys
@@ -50,11 +57,37 @@ Your choices are saved in `config/player-map.json`. Two things can only be chang
 
 Some servers don't allow maps that show players, mobs or caves. Check the rules first, and press `H` and `V` to turn those off.
 
-The Player Map plugin will let servers turn off players, mobs, caves or the whole map for everyone using this mod.
+## The server plugin
+
+For servers running Paper 26.3 and Java 25. Download `Player-Map-Plugin` from [Releases](https://github.com/xCh4rL0ttEx/Player-Map/releases), put it in your `plugins` folder and restart.
+
+Everything is allowed until you block it. Changes reach players' maps straight away.
+
+| Command | What it does |
+|---|---|
+| `/playermap` | Opens a menu to allow or block the map, players, mobs and caves |
+| `/playermap who` | Lists players online with the mod |
+| `/playermap reload` | Reloads the config |
+
+You can give a world its own rules in `config.yml`:
+
+```yaml
+worlds:
+  pvp:
+    players: false
+    caves: false
+```
+
+| Permission | What it's for | Who has it |
+|---|---|---|
+| `playermap.admin` | Using `/playermap` | Operators |
+| `playermap.see.all` | Seeing everything, whatever the server blocks | Nobody |
+
+This only works on the Player Map mod. It can't control other map mods, and someone could change the mod to ignore it, so don't rely on it to stop cheaters.
 
 ## Building it
 
-The mod is written in Kotlin and Java. Kotlin is packed inside the `.jar`, so players don't need to install it.
+Both parts are written in Kotlin and Java. Kotlin is packed inside the mod, and the server downloads it for the plugin.
 
 You need Java 25.
 
@@ -62,7 +95,7 @@ You need Java 25.
 ./gradlew build
 ```
 
-The `.jar` will be in `mod/build/libs`.
+The `.jar` files will be in `plugin/build/libs` and `mod/build/libs`.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 

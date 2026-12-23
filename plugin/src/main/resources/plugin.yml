@@ -1,0 +1,23 @@
+name: PlayerMap
+prefix: Player-Map
+version: "${version}"
+main: info.xcharlottex.playermap.PlayerMap
+api-version: "26.3"
+author: xCh4rL0ttEx
+website: https://xcharlottex.info
+description: Lets servers choose what players can see with the Player Map mod
+libraries:
+  - org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
+commands:
+  playermap:
+    description: Choose what the Player Map mod can show
+    usage: /playermap [who|reload]
+    aliases: [pmap]
+    permission: playermap.admin
+permissions:
+  playermap.admin:
+    description: Open the menu, see who has the mod, and reload the config
+    default: op
+  playermap.see.all:
+    description: See everything on the map, whatever the server blocks
+    default: false
