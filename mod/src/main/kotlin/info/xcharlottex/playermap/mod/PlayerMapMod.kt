@@ -47,6 +47,11 @@ class PlayerMapMod : ClientModInitializer {
             config.caves = !config.caves
             done(if (!rules.caves()) "Caves are off here" else if (config.caves) "Caves on" else "Caves off")
         }
+        key("colour", InputConstants.KEY_J) {
+            val next = ArrowColour.after(config.arrowColour)
+            config.arrowColour = next.hex
+            done("${next.label} arrow")
+        }
 
         PayloadTypeRegistry.clientboundPlay().register(ServerRules.TYPE, ServerRules.CODEC)
         ClientPlayNetworking.registerGlobalReceiver(ServerRules.TYPE) { sent, _ -> rules = sent }

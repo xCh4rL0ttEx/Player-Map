@@ -6,5 +6,6 @@
   "key.playermap.move": "Move to the next corner",
   "key.playermap.rotate": "Turn with me or keep north up",
   "key.playermap.radar": "Players and mobs",
-  "key.playermap.caves": "Cave map on or off"
+  "key.playermap.caves": "Cave map on or off",
+  "key.playermap.colour": "Change your arrow's colour"
 }

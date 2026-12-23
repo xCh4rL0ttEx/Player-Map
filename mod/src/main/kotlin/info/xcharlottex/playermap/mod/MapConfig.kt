@@ -19,6 +19,8 @@ internal class MapConfig {
     var players = true
     var mobs = true
     var caves = true
+    /** Your own arrow, any hex colour. */
+    var arrowColour = ArrowColour.WHITE.hex
 
     /** Blocks across the map right now. */
     fun blocks() = ZOOMS[zoom]

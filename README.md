@@ -22,7 +22,8 @@ This is a drawn preview, so it may look slightly different in the game.
 - Shows the ground around you, with hills shaded and deep water darker
 - Turns as you turn, or stays with north at the top
 - Switches to a cave map when you're underground or in the Nether
-- Dots for other players (white), bosses (blue), hostile mobs (red), water animals (teal) and other animals (green)
+- Dots for other players (white), bosses (purple), hostile mobs (red), water animals (cyan) and other animals (yellow)
+- Pick the colour of your own arrow
 - Five zoom levels, from 32 to 128 blocks across
 - Your coordinates underneath
 
@@ -48,10 +49,11 @@ You can change these in Options, Controls, Key Binds, under Player Map.
 | `N` | Turn with you, or keep north up |
 | `H` | Players and mobs, players only, or neither |
 | `V` | Cave map on or off |
+| `J` | Change the colour of your arrow |
 
 ## Settings
 
-Your choices are saved in `config/player-map.json`. Two things can only be changed in there: `size` (60 to 160) and `showCoords`. Restart the game after editing it.
+Your choices are saved in `config/player-map.json`. Two things can only be changed in there: `size` (60 to 160) and `showCoords`. `J` goes through nine arrow colours, but `arrowColour` in there takes any hex colour, like `"#8a5bc0"`. Restart the game after editing it.
 
 ## Playing on servers
 

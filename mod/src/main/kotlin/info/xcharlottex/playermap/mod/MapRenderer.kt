@@ -27,10 +27,10 @@ internal class MapRenderer {
         const val BORDER = 2
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()
-        const val HOSTILE = 0xFFE04848.toInt()
-        const val FRIENDLY = 0xFF5BD65B.toInt()
-        const val WATER = 0xFF008B88.toInt()
-        const val BOSS = 0xFF3300FF.toInt()
+        const val HOSTILE = 0xFFFF3B3B.toInt()
+        const val FRIENDLY = 0xFFFFD83D.toInt()
+        const val WATER = 0xFF00E5FF.toInt()
+        const val BOSS = 0xFFD62BFF.toInt()
         const val NORTH = 0xFFFF5555.toInt()
         const val FRAME = 0xFF2B2B2B.toInt()
         const val EMPTY = 0xFF101010.toInt()
@@ -103,7 +103,7 @@ internal class MapRenderer {
         dots(g, mc, c, rules, at, partial, x + half, y + half, turn, scale)
         g.disableScissor()
 
-        arrow(g, x + half, y + half, if (c.rotate) 0f else facing)
+        arrow(g, x + half, y + half, if (c.rotate) 0f else facing, ArrowColour.read(c.arrowColour))
         compass(g, mc.font, x + half, y + half, half, turn)
 
         var textY = top + full + 2
@@ -144,7 +144,7 @@ internal class MapRenderer {
             val p = MapMath.turn((there.x - at.x).toFloat() * scale, (there.z - at.z).toFloat() * scale, turn)
             val px = (middleX + p[0]).roundToInt()
             val py = (middleY + p[1]).roundToInt()
-            // bosses are bigger, as their blue is close to the colour of water
+            // bosses are bigger so they stand out
             val r = if (person || name in BOSSES) 2 else 1
             val colour = when {
                 person -> WHITE
@@ -158,13 +158,13 @@ internal class MapRenderer {
         }
     }
 
-    private fun arrow(g: GuiGraphicsExtractor, x: Float, y: Float, angle: Float) {
+    private fun arrow(g: GuiGraphicsExtractor, x: Float, y: Float, angle: Float, colour: Int) {
         g.pose().pushMatrix()
         g.pose().translate(x, y)
         g.pose().rotate(angle)
         g.pose().scale(0.5f, 0.5f)
         for (row in 0 until 7) g.fill(-row - 1, row * 2 - 9, row + 1, row * 2 - 5, BLACK)
-        for (row in 0 until 5) g.fill(-row - 1, row * 2 - 6, row + 1, row * 2 - 4, WHITE)
+        for (row in 0 until 5) g.fill(-row - 1, row * 2 - 6, row + 1, row * 2 - 4, colour)
         g.pose().popMatrix()
     }
 

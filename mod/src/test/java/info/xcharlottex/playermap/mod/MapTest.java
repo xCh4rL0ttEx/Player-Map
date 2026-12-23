@@ -96,4 +96,16 @@ class MapTest {
         assertEquals(289, order.length);
         assertArrayEquals(new int[]{0, 0}, order[0]);
     }
+
+    @Test
+    void arrowColours() {
+        assertEquals(0xFF8A5BC0, ArrowColour.read("#8a5bc0"));
+        assertEquals(0xFF8A5BC0, ArrowColour.read(" 8A5BC0 "));
+        assertEquals(0xFFFFFFFF, ArrowColour.read("purple"));
+        assertEquals(0xFFFFFFFF, ArrowColour.read(null));
+        assertEquals(ArrowColour.RED, ArrowColour.after("#ffffff"));
+        assertEquals(ArrowColour.WHITE, ArrowColour.after("#ff7ac6"));
+        // one of their own
+        assertEquals(ArrowColour.WHITE, ArrowColour.after("#123456"));
+    }
 }
