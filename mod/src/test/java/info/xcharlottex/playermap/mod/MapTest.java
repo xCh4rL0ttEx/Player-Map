@@ -84,13 +84,6 @@ class MapTest {
     }
 
     @Test
-    void coordinatesFitBesideTheIcons() {
-        assertEquals(1, MapMath.coordRows(55, 40, 57));
-        assertEquals(2, MapMath.coordRows(70, 45, 57));
-        assertEquals(0, MapMath.coordRows(90, 60, 57));
-    }
-
-    @Test
     void readsTheBedFromThePlugin() {
         byte[] message = {0, 0, 0, 10, 0, 0, 0, 64, -1, -1, -1, -20, 'a', ':', 'b'};
         assertEquals(new BedSpot("a:b", 10, 64, -20), BedSpot.read(message));

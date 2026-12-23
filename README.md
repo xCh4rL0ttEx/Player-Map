@@ -13,7 +13,7 @@ There are two parts, and each works without the other:
 
 The plugin doesn't show a map by itself. Players need the mod for that.
 
-<img src="images/minimap.png" alt="The minimap in the top left corner, with coordinates, a compass and a clock under it">
+<img src="images/minimap.png" alt="The minimap in the top left corner, with a compass and a clock beside it and coordinates under it">
 
 This is a drawn preview, so it may look slightly different in the game.
 
@@ -27,7 +27,8 @@ This is a drawn preview, so it may look slightly different in the game.
 - White dots for other players
 - Pick the colour of your own arrow
 - Five zoom levels, from 32 to 128 blocks across
-- Your coordinates underneath, with a compass and a clock beside them
+- Your coordinates underneath
+- A compass and a clock beside the map
 - The compass can point to world spawn or to your bed
 
 Fish, horses and camels are shown from the side, because that's where their eyes are. A mob from another mod shows as a coloured dot if its face can't be made.
@@ -43,7 +44,7 @@ They're the game's own compass and clock, so resource packs change them too. You
 
 The compass spins when it has nowhere to point, like when you don't have a bed or it's in another dimension. The clock spins in the Nether and the End, like the normal one.
 
-Long coordinates go on two lines to leave room for the icons.
+They sit next to the top of the map. When the map is on the right of your screen, they move to its left side.
 
 ## Installing the mod
 

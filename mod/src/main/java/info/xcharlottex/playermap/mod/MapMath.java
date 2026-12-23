@@ -49,11 +49,6 @@ final class MapMath {
         return new float[]{x / most * half, y / most * half};
     }
 
-    /** 1 if the coordinates fit beside the icons, 2 if they need two lines, 0 if they have to go underneath. */
-    static int coordRows(int whole, int split, int room) {
-        return whole <= room ? 1 : split <= room ? 2 : 0;
-    }
-
     /** Chunk offsets, closest first. */
     static int[][] spiral(int radius) {
         int side = radius * 2 + 1;
