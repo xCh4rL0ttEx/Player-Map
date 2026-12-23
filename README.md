@@ -29,6 +29,8 @@ This is a drawn preview, so it may look slightly different in the game.
 - Five zoom levels, from 32 to 128 blocks across
 - Your coordinates underneath
 
+Fish, horses and camels are shown from the side, because that's where their eyes are. A mob from another mod shows as a coloured dot if its face can't be made.
+
 Players who are sneaking or invisible don't show on the map.
 
 ## Installing the mod

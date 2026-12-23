@@ -9,13 +9,11 @@ import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -87,23 +85,11 @@ class FaceTest {
             String file = FILES.getOrDefault(name, name);
             String found = paths.stream().filter(path -> !path.contains("/shield/") && !path.contains("/banner/") && path.matches(".*/" + file + "(|_(temperate|brown|red|blue|tabby|creamy|small))\\.png")).findFirst().orElse(null);
             BufferedImage image = found == null ? null : ImageIO.read(FaceTest.class.getResource(found));
-            if (image == null) {
-                System.out.println("NOTEX " + entry.getKey());
-                continue;
-            }
+            if (image == null) continue;
             int width = image.getWidth();
             int height = image.getHeight();
             int[] face = FacePainter.paint(MobFaces.shape(entry.getValue().bakeRoot(), name.replaceAll("_(small|large|big)$", "")), image.getRGB(0, 0, width, height, null, 0, width), width, height);
-            if (face == null) {
-                System.out.println("NOFACE " + entry.getKey());
-                continue;
-            }
-            faces.put(entry.getKey(), face);
-            BufferedImage out = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-            out.setRGB(0, 0, 16, 16, face, 0, 16);
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            ImageIO.write(out, "png", bytes);
-            System.out.println("FACE " + entry.getKey() + " " + Base64.getEncoder().encodeToString(bytes.toByteArray()));
+            if (face != null) faces.put(name, face);
         }
         for (String mob : List.of("zombie", "creeper", "skeleton", "spider", "enderman", "cow", "pig", "sheep", "slime", "horse", "cod",
                 "ender_dragon", "elder_guardian", "wither", "warden", "villager")) {
