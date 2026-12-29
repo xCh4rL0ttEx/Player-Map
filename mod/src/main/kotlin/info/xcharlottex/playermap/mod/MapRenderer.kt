@@ -77,7 +77,7 @@ internal class MapRenderer {
     }
 
     fun draw(g: GuiGraphicsExtractor, mc: Minecraft, c: MapConfig, rules: ServerRules, scanner: MapScanner,
-             home: GlobalPos?, partial: Float) {
+             home: GlobalPos?, marks: List<Mark>, partial: Float) {
         val player: LocalPlayer = mc.player ?: return
         val tiles = scanner.shown()
         upload(mc, tiles)
@@ -110,6 +110,7 @@ internal class MapRenderer {
         g.pose().popMatrix()
         dots(g, mc, c, rules, at, partial, x + half, y + half, turn, scale)
         g.disableScissor()
+        for (mark in marks) mark(g, mc.font, mark, at, x + half, y + half, half, turn, scale)
 
         arrow(g, x + half, y + half, if (c.rotate) 0f else facing, ArrowColour.read(c.arrowColour))
         compass(g, mc.font, x + half, y + half, half, turn)
@@ -177,6 +178,26 @@ internal class MapRenderer {
                 g.fill(px - r, py - r, px + r, py + r, colour)
             }
         }
+    }
+
+    // ones too far away sit on the edge, so you know which way to go
+    private fun mark(g: GuiGraphicsExtractor, font: Font, mark: Mark, at: Vec3, middleX: Float, middleY: Float,
+                     half: Float, turn: Float, scale: Float) {
+        val p = MapMath.keepIn(MapMath.turn((mark.x - at.x).toFloat() * scale, (mark.z - at.z).toFloat() * scale, turn), half - 5)
+        val x = (middleX + p[0]).roundToInt()
+        val y = (middleY + p[1]).roundToInt()
+        if (mark.letter == null) return house(g, x, y, mark.colour)
+        g.fill(x - 5, y - 5, x + 5, y + 5, BLACK)
+        g.fill(x - 4, y - 4, x + 4, y + 4, mark.colour)
+        g.text(font, mark.letter, x - font.width(mark.letter) / 2, y - 4, MapMath.textOn(mark.colour), false)
+    }
+
+    private fun house(g: GuiGraphicsExtractor, x: Int, y: Int, colour: Int) {
+        for (row in 0..4) g.fill(x - row - 1, y - 5 + row, x + row + 1, y - 4 + row, BLACK)
+        g.fill(x - 4, y, x + 4, y + 5, BLACK)
+        for (row in 0..2) g.fill(x - row - 1, y - 3 + row, x + row + 1, y - 2 + row, colour)
+        g.fill(x - 3, y, x + 3, y + 4, WHITE)
+        g.fill(x - 1, y + 1, x + 1, y + 4, BLACK)
     }
 
     // the face with a coloured edge, so you can still tell what kind of mob it is

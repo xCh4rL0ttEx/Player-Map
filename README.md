@@ -9,7 +9,7 @@ There are two parts, and each works without the other:
 | | Who it's for | What it does |
 |---|---|---|
 | **Mod** | Players using Fabric | Shows the map |
-| **Plugin** | Servers running Paper | Chooses what the map can show there, and tells it where your bed is |
+| **Plugin** | Servers running Paper | Chooses what the map can show there, and tells it where your bed and homes are |
 
 The plugin doesn't show a map by itself. Players need the mod for that.
 
@@ -25,6 +25,8 @@ This is a drawn preview, so it may look slightly different in the game.
 - Mobs show as small pictures of their face, taken from your game, so resource packs change them too
 - The edge of each face tells you what it is: hostile (red), boss (purple, and bigger), water animal (cyan) or other animal (yellow)
 - White dots for other players
+- Your homes, on servers with [Player Homes](https://github.com/xCh4rL0ttEx/Player-Homes)
+- Your waypoints, if you have the [Player Waypoints](https://github.com/xCh4rL0ttEx/Player-Waypoints) mod
 - Pick the colour of your own arrow
 - Five zoom levels, from 32 to 128 blocks across
 - Your coordinates underneath
@@ -45,6 +47,14 @@ They're the game's own compass and clock, so resource packs change them too. You
 The compass spins when it has nowhere to point, like when you don't have a bed or it's in another dimension. The clock spins in the Nether and the End, like the normal one.
 
 They sit next to the top of the map. When the map is on the right of your screen, they move to its left side.
+
+## Homes and waypoints
+
+A little house marks each of your homes. The server needs Player Homes 0.2.0 or newer and the Player Map plugin for that, and only you see yours.
+
+Waypoints show as a coloured square with a letter. They come from the Player Waypoints mod.
+
+Anything too far away sits on the edge of the map, so you know which way to go. Press `R` to choose which ones you see.
 
 ## Installing the mod
 
@@ -69,6 +79,7 @@ You can change these in Options, Controls, Key Binds, under Player Map.
 | `J` | Change the colour of your arrow |
 | `U` | Compass to world spawn, to your bed, or off |
 | `I` | Clock on or off |
+| `R` | Homes and waypoints, only one of them, or neither |
 
 ## Settings
 
@@ -86,11 +97,11 @@ Everything is allowed until you block it. Changes reach players' maps straight a
 
 | Command | What it does |
 |---|---|
-| `/playermap` | Opens a menu to allow or block the map, players, mobs, caves, compass and clock |
+| `/playermap` | Opens a menu to allow or block the map, players, mobs, caves, compass, clock, homes and waypoints |
 | `/playermap who` | Lists players online with the mod |
 | `/playermap reload` | Reloads the config |
 
-It also tells each player's map where their own bed is, so the compass can point to it. Nobody else's map gets it.
+It also tells each player's map where their own bed and homes are. Nobody else's map gets it.
 
 You can give a world its own rules in `config.yml`:
 

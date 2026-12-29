@@ -22,6 +22,8 @@ internal class MapConfig {
     var players = true
     var mobs = true
     var caves = true
+    var homes = true
+    var waypoints = true
     /** Your own arrow, any hex colour. */
     var arrowColour = ArrowColour.WHITE.hex
     /** Your bed on each server, so the compass can find it. */

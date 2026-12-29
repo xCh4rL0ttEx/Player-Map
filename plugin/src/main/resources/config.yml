@@ -19,6 +19,12 @@ compass: true
 # The clock beside the map
 clock: true
 
+# Each player's own homes. Needs Player Homes on the server
+homes: true
+
+# Waypoints from the Player Waypoints mod
+waypoints: true
+
 # Different rules for some worlds. Anything you leave out uses the setting above, for example:
 # worlds:
 #   pvp:

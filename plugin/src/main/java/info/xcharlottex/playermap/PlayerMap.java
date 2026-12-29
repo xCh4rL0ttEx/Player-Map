@@ -10,28 +10,34 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRegisterChannelEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 
-/** Tells the Player Map mod what this server allows, and where your bed is. */
+/** Tells the Player Map mod what this server allows, and where your bed and homes are. */
 public final class PlayerMap extends JavaPlugin implements Listener {
 
     static final String CHANNEL = "playermap:rules";
     static final String BED_CHANNEL = "playermap:bed";
+
+    private final Homes homes = new Homes(this);
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
         getServer().getMessenger().registerOutgoingPluginChannel(this, BED_CHANNEL);
+        getServer().getMessenger().registerOutgoingPluginChannel(this, Homes.CHANNEL);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         PluginCommand command = getCommand("playermap");
         if (command != null) command.setExecutor(new MapCommand(this));
         sendAll();
+        // homes can change at any time, so look every two seconds
+        getServer().getScheduler().runTaskTimer(this, () -> getServer().getOnlinePlayers().forEach(this::sendHomes), 40, 40);
     }
 
     /** The rules for a world, before permissions. */
@@ -50,10 +56,18 @@ public final class PlayerMap extends JavaPlugin implements Listener {
 
     void send(Player player) {
         if (!player.isOnline() || !hasMod(player)) return;
-        Rules rules = player.hasPermission("playermap.see.all") ? Rules.ALL : rules(player.getWorld());
+        Rules rules = rulesFor(player);
         player.sendPluginMessage(this, CHANNEL, rules.message());
         // versions before 0.8.0 don't have the compass
         if (rules.compass() && player.getListeningPluginChannels().contains(BED_CHANNEL)) sendBed(player);
+    }
+
+    private Rules rulesFor(Player player) {
+        return player.hasPermission("playermap.see.all") ? Rules.ALL : rules(player.getWorld());
+    }
+
+    private void sendHomes(Player player) {
+        homes.send(player, rulesFor(player).homes());
     }
 
     // false so it doesn't load the chunk your bed is in
@@ -90,7 +104,13 @@ public final class PlayerMap extends JavaPlugin implements Listener {
     }
 
     @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        homes.forget(event.getPlayer());
+    }
+
+    @EventHandler
     public void onRegister(PlayerRegisterChannelEvent event) {
+        if (event.getChannel().equals(Homes.CHANNEL)) homes.forget(event.getPlayer());
         if (event.getChannel().equals(CHANNEL) || event.getChannel().equals(BED_CHANNEL)) sendSoon(event.getPlayer());
     }
 

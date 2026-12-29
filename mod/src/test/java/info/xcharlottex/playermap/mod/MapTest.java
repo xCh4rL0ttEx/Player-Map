@@ -124,4 +124,32 @@ class MapTest {
         // one of their own
         assertEquals(ArrowColour.WHITE, ArrowColour.after("#123456"));
     }
+
+    @Test
+    void homesComeFromThePlugin() throws Exception {
+        var bytes = new java.io.ByteArrayOutputStream();
+        var out = new java.io.DataOutputStream(bytes);
+        out.writeShort(1);
+        out.writeUTF("base");
+        out.writeUTF("minecraft:the_nether");
+        out.writeInt(10);
+        out.writeInt(64);
+        out.writeInt(-20);
+        assertEquals(java.util.List.of(new HomeSpot("base", "minecraft:the_nether", 10, 64, -20)), HomeSpot.read(bytes.toByteArray()));
+        assertTrue(HomeSpot.read(new byte[]{0, 0}).isEmpty());
+        // cut off halfway
+        assertTrue(HomeSpot.read(new byte[]{0, 5, 0}).isEmpty());
+    }
+
+    @Test
+    void farMarksSitOnTheEdge() {
+        assertArrayEquals(new float[]{5, -8}, MapMath.keepIn(new float[]{5, -8}, 40));
+        assertArrayEquals(new float[]{40, -20}, MapMath.keepIn(new float[]{100, -50}, 40), 0.001f);
+    }
+
+    @Test
+    void lettersStandOut() {
+        assertEquals(0xFF000000, MapMath.textOn(0xFFFFFFFF));
+        assertEquals(0xFFFFFFFF, MapMath.textOn(0xFF1A1A80));
+    }
 }

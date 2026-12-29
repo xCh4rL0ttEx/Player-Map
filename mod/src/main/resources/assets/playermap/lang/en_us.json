@@ -9,5 +9,6 @@
   "key.playermap.caves": "Cave map on or off",
   "key.playermap.colour": "Change your arrow's colour",
   "key.playermap.compass": "Compass: world spawn, your bed or off",
-  "key.playermap.clock": "Clock on or off"
+  "key.playermap.clock": "Clock on or off",
+  "key.playermap.marks": "Homes and waypoints"
 }

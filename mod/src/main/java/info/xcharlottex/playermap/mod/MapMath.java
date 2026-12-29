@@ -49,6 +49,17 @@ final class MapMath {
         return new float[]{x / most * half, y / most * half};
     }
 
+    /** Pulls a point back to the edge of a square if it's outside, keeping its direction. */
+    static float[] keepIn(float[] p, float half) {
+        return Math.max(Math.abs(p[0]), Math.abs(p[1])) <= half ? p : edge(p[0], p[1], half);
+    }
+
+    /** Black on light colours and white on dark ones. */
+    static int textOn(int rgb) {
+        int light = ((rgb >> 16) & 0xFF) * 299 + ((rgb >> 8) & 0xFF) * 587 + (rgb & 0xFF) * 114;
+        return light > 140_000 ? 0xFF000000 : 0xFFFFFFFF;
+    }
+
     /** Chunk offsets, closest first. */
     static int[][] spiral(int radius) {
         int side = radius * 2 + 1;

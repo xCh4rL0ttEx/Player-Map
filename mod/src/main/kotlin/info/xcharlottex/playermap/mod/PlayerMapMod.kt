@@ -22,6 +22,7 @@ class PlayerMapMod : ClientModInitializer {
     private val scanner = MapScanner()
     private val renderer = MapRenderer()
     private val beds = Beds(config)
+    private val marks = Marks()
     private var rules = ServerRules.ALL
     private var level: ClientLevel? = null
     private val keys = mutableListOf<Pair<KeyMapping, () -> Unit>>()
@@ -62,14 +63,20 @@ class PlayerMapMod : ClientModInitializer {
             done(if (!rules.clock()) "The clock is off here" else if (config.clock) "Clock on" else "Clock off")
         }
 
+        key("marks", InputConstants.KEY_R) { marks() }
+
         PayloadTypeRegistry.clientboundPlay().register(ServerRules.TYPE, ServerRules.CODEC)
         ClientPlayNetworking.registerGlobalReceiver(ServerRules.TYPE) { sent, _ -> rules = sent }
         PayloadTypeRegistry.clientboundPlay().register(BedMessage.TYPE, BedMessage.CODEC)
         ClientPlayNetworking.registerGlobalReceiver(BedMessage.TYPE) { sent, _ -> beds.sent(BedSpot.read(sent.data())) }
+        PayloadTypeRegistry.clientboundPlay().register(HomesMessage.TYPE, HomesMessage.CODEC)
+        ClientPlayNetworking.registerGlobalReceiver(HomesMessage.TYPE) { sent, _ -> marks.sent(HomeSpot.read(sent.data())) }
+        marks.share()
         ClientPlayConnectionEvents.DISCONNECT.register { _, client ->
             client.execute {
                 rules = ServerRules.ALL
                 beds.left()
+                marks.left()
             }
         }
         UseBlockCallback.EVENT.register { _, world, _, hit ->
@@ -83,7 +90,8 @@ class PlayerMapMod : ClientModInitializer {
             val mc = Minecraft.getInstance()
             if (config.enabled && rules.map() && mc.player != null && mc.level != null) {
                 val home = if (config.compass == MapConfig.BED && rules.compass()) beds.find(mc) else null
-                renderer.draw(graphics, mc, config, rules, scanner, home, delta.getGameTimeDeltaPartialTick(false))
+                val shown = marks.shown(config, rules, mc.level!!.dimension().identifier().toString())
+                renderer.draw(graphics, mc, config, rules, scanner, home, shown, delta.getGameTimeDeltaPartialTick(false))
             }
         }
     }
@@ -134,6 +142,28 @@ class PlayerMapMod : ClientModInitializer {
             config.mobs -> "Players and mobs"
             config.players -> "Players only"
             else -> "Players and mobs off"
+        })
+    }
+
+    // both, then only waypoints, then only homes, then nothing
+    private fun marks() {
+        if (config.homes && config.waypoints) {
+            config.homes = false
+        } else if (config.waypoints) {
+            config.waypoints = false
+            config.homes = true
+        } else if (config.homes) {
+            config.homes = false
+        } else {
+            config.homes = true
+            config.waypoints = true
+        }
+        done(when {
+            !rules.homes() && !rules.waypoints() -> "Off on this server"
+            config.homes && config.waypoints -> "Homes and waypoints"
+            config.waypoints -> "Waypoints only"
+            config.homes -> "Homes only"
+            else -> "Homes and waypoints off"
         })
     }
 

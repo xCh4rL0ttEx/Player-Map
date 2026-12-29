@@ -26,9 +26,11 @@ internal class MapMenu(private val plugin: PlayerMap, private val viewer: Player
         Choice(14, "caves", Material.POINTED_DRIPSTONE, "Caves", "The map underground and in the Nether"),
         Choice(15, "compass", Material.COMPASS, "Compass", "Points to world spawn or their bed"),
         Choice(16, "clock", Material.CLOCK, "Clock", "The time of day"),
+        Choice(21, "homes", Material.RED_BED, "Homes", "Their own homes from Player Homes"),
+        Choice(23, "waypoints", Material.LODESTONE, "Waypoints", "From the Player Waypoints mod"),
     )
 
-    private val menu: Inventory = Bukkit.createInventory(this, 27, Component.text("Player Map"))
+    private val menu: Inventory = Bukkit.createInventory(this, 45, Component.text("Player Map"))
 
     override fun getInventory() = menu
 
@@ -46,7 +48,7 @@ internal class MapMenu(private val plugin: PlayerMap, private val viewer: Player
                 choice.about, if (on) "Allowed" else "Blocked", "", "Click to ${if (on) "block" else "allow"}"))
         }
         val worlds = plugin.config.getConfigurationSection("worlds")?.getKeys(false).orEmpty()
-        menu.setItem(22, item(Material.PAPER, "Info", NamedTextColor.WHITE,
+        menu.setItem(40, item(Material.PAPER, "Info", NamedTextColor.WHITE,
             "Players online with the mod: ${plugin.withMod().size}",
             if (worlds.isEmpty()) "No worlds have their own rules" else "Own rules: ${worlds.joinToString(", ")}"))
     }
