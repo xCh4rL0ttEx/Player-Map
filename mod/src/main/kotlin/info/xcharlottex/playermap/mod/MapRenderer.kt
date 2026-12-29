@@ -29,6 +29,7 @@ internal class MapRenderer {
         const val BORDER = 2
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()
+        const val PLAYER = 0xFF307342.toInt()
         const val HOSTILE = 0xFFFF3B3B.toInt()
         const val FRIENDLY = 0xFFFFD83D.toInt()
         const val WATER = 0xFF00E5FF.toInt()
@@ -159,24 +160,34 @@ internal class MapRenderer {
             val py = (middleY + p[1]).roundToInt()
             // off the map, so don't make a face for it
             if (abs(px - middleX) > c.size / 2f + 8 || abs(py - middleY) > c.size / 2f + 8) continue
+            if (person) {
+                drawPlayer(g, px, py)
+                continue
+            }
             val boss = name in BOSSES
             val colour = when {
-                person -> WHITE
                 boss -> BOSS
                 entity is Enemy -> HOSTILE
                 name == "turtle" || entity.type.category in WATER_MOBS -> WATER
                 else -> FRIENDLY
             }
-            val face = if (person) null else faces.get(mc, entity)
+            val face = faces.get(mc, entity)
             // bosses are bigger so they stand out
             if (face != null) {
                 drawFace(g, face, px, py, if (boss) 0.75f else 0.5f, colour)
             } else {
-                val r = if (person || boss) 2 else 1
+                val r = if (boss) 2 else 1
                 g.fill(px - r - 1, py - r - 1, px + r + 1, py + r + 1, BLACK)
                 g.fill(px - r, py - r, px + r, py + r, colour)
             }
         }
+    }
+
+    // green with a white edge and no corners
+    private fun drawPlayer(g: GuiGraphicsExtractor, x: Int, y: Int) {
+        g.fill(x - 1, y - 2, x + 2, y + 3, WHITE)
+        g.fill(x - 2, y - 1, x + 3, y + 2, WHITE)
+        g.fill(x - 1, y - 1, x + 2, y + 2, PLAYER)
     }
 
     // the face with a coloured edge, so you can still tell what kind of mob it is
