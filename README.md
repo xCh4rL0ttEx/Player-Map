@@ -24,7 +24,7 @@ This is a drawn preview, so it may look slightly different in the game.
 - Switches to a cave map when you're underground or in the Nether
 - Mobs show as small pictures of their face, taken from your game, so resource packs change them too
 - The edge of each face tells you what it is: hostile (red), boss (purple, and bigger), water animal (cyan) or other animal (yellow)
-- Green dots with a white edge for other players
+- White dots for other players
 - Pick the colour of your own arrow
 - Five zoom levels, from 32 to 128 blocks across
 - Your coordinates underneath
